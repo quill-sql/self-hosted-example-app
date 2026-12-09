@@ -1,5 +1,5 @@
 import { Quill } from '@quillsql/node';
-import { postgres } from '@quillsql/node/postgres';
+import { snowflake } from '@quillsql/node/snowflake';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
@@ -18,9 +18,9 @@ export async function POST(request: Request) {
 
   const quill = new Quill({
     privateKey,
-    adapter: postgres(databaseConnectionString),
+    adapter: snowflake(databaseConnectionString),
     metadataServerURL:
-      process.env.QUILL_METADATA_SERVER_URL ?? 'http://localhost:8080',
+      'http://localhost:8080'
   });
 
   const body = await request.json();
