@@ -1,22 +1,27 @@
-import { DatabaseType, Quill } from '@quillsql/node';
+import { Quill } from '@quillsql/node';
+import { snowflake } from '@quillsql/node/snowflake';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const quill = new Quill({
-    privateKey: process.env.QUILL_PRIVATE_KEY!,
-    databaseType: DatabaseType.postgresql,
-    databaseConnectionString: process.env.DATABASE_URL!,
-  });
+  const privateKey = process.env.QUILL_PRIVATE_KEY;
+  const databaseConnectionString = process.env.DATABASE_URL;
 
-  if (!quill) {
+  if (!privateKey || !databaseConnectionString) {
     return NextResponse.json(
       {
         error:
-          'Missing QUILL_PRIVATE_KEY or QUILL_DATABASE_URL environment variables.',
+          'Missing QUILL_PRIVATE_KEY or DATABASE_URL environment variables.',
       },
       { status: 500 },
     );
   }
+
+  const quill = new Quill({
+    privateKey,
+    adapter: snowflake(databaseConnectionString),
+    metadataServerURL:
+      'http://localhost:8080'
+  });
 
   const body = await request.json();
 
